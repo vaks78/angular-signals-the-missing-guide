@@ -7,7 +7,7 @@
     <label>Username:</label>
     <input
       type="text"
-      [field]="reviewForm.username"
+      [formField]="reviewForm.username"
       [class.invalid]="reviewForm.username().invalid() && reviewForm.username().touched()"
     />
     @for(err of reviewForm.username().errors(); track err.kind) {
@@ -17,7 +17,7 @@
   <div class="field">
     <label>Role:</label>
     <select
-      [field]="reviewForm.role"
+      [formField]="reviewForm.role"
       [class.invalid]="reviewForm.role().invalid() && reviewForm.role().touched()"
     >
       <option value="user">User</option>
@@ -32,7 +32,7 @@
     <label>Email:</label>
     <input
       type="email"
-      [field]="reviewForm.email"
+      [formField]="reviewForm.email"
       [class.invalid]="reviewForm.email().invalid() && reviewForm.email().touched()"
     />
     @for(err of reviewForm.email().errors(); track err.kind) {
@@ -42,7 +42,7 @@
   <div class="field">
     <label>Description:</label>
     <textarea
-      [field]="reviewForm.description"
+      [formField]="reviewForm.description"
       [class.invalid]="reviewForm.description().invalid() && reviewForm.description().touched()"
     ></textarea>
     @for(err of reviewForm.description().errors(); track err.kind) {
@@ -57,7 +57,7 @@
       <label>Aspect:</label>
       <input
         type="text"
-        [field]="rev.aspect"
+        [formField]="rev.aspect"
         [class.invalid]="rev.aspect().invalid() && rev.aspect().touched()"
       />
       @for(err of rev.aspect().errors(); track err.kind) {
@@ -68,7 +68,7 @@
       <label>Rating:</label>
       <input
         type="number"
-        [field]="rev.rating"
+        [formField]="rev.rating"
         [class.invalid]="rev.rating().invalid() && rev.rating().touched()"
       />
       @for(err of rev.rating().errors(); track err.kind) {
@@ -78,7 +78,7 @@
     <div class="field">
       <label>Recommendation:</label>
       <select
-        [field]="rev.recommendation"
+        [formField]="rev.recommendation"
         [class.invalid]="rev.recommendation().invalid() && rev.recommendation().touched()"
       >
         <option value="no-opinion">No Opinion</option>

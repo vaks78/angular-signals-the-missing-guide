@@ -3,10 +3,9 @@ import { CommonModule } from '@angular/common';
 import { DinnerReview } from './models/dinner-review.model';
 import {
   applyEach,
-  customError,
   disabled,
   email,
-  Field,
+  FormField,
   form,
   max,
   min,
@@ -17,10 +16,11 @@ import {
   validateTree,
 } from '@angular/forms/signals';
 import { ReviewsService } from './services/reviews-service';
+import { FieldWrapper } from './shared/field-wrapper/field-wrapper';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, Field],
+  imports: [CommonModule, FormField],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
@@ -87,10 +87,10 @@ export class App {
       // check that there are at least 10 words
       const wordCount = value.trim().split(/\s+/).length;
       if (wordCount < threshold) {
-        return customError({
+        return {
           kind: 'min-words',
           message: `Description needs to be at least ${threshold} words long (currently there are ${wordCount} words)`,
-        });
+        };
       }
 
       return undefined;
@@ -114,16 +114,16 @@ export class App {
         const recommendation = ctx.valueOf(p.recommendation);
         if (rating >= 4 && recommendation === 'not-recommend') {
           return [
-            customError({
+            {
               kind: 'rating-conflict',
               message: 'Rating Conflict',
-              field: ctx.field.rating,
-            }),
-            customError({
+              fieldTree: ctx.fieldTree.rating,
+            },
+            {
               kind: 'rating-conflict',
               message: 'Rating Conflict',
-              field: ctx.field.recommendation,
-            }),
+              fieldTree: ctx.fieldTree.recommendation,
+            },
           ];
         }
 

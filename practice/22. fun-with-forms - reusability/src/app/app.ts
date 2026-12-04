@@ -2,71 +2,54 @@ import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DinnerReview } from './models/dinner-review.model';
 import {
-  applyEach,
   disabled,
   email,
   FormField,
   form,
   max,
   min,
-  minLength,
   required,
   submit,
   validate,
   validateTree,
+
 } from '@angular/forms/signals';
 import { ReviewsService } from './services/reviews-service';
 import { FieldWrapper } from './shared/field-wrapper/field-wrapper';
+import { FormService } from './services/form-service';
+import { ReviewItemForm } from './shared/review-item-form/review-item-form';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, FormField],
+  imports: [CommonModule, FormField, FieldWrapper, ReviewItemForm],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
 export class App {
-  readonly reviewsService = inject(ReviewsService);
+  readonly #reviewsService = inject(ReviewsService);
+  readonly #formService = inject(FormService);
   readonly submittedSuccessfully = signal(false);
+  readonly #ratingCategories = signal(['food', 'service'] as const).asReadonly();
+
 
   readonly model = signal<DinnerReview>({
     username: 'Kobi Hari',
     role: 'user',
     email: 'kobi2294@yahoo.com',
     description: 'The dinner was very nice, we enjoyed it so much',
-    reviews: [
+    food: 
       {
-        aspect: 'Food',
+        // aspect: 'Food',
         rating: 4,
         recommendation: 'recommend',
       },
+    service:
       {
-        aspect: 'Service',
+        // aspect: 'Service',
         rating: 5,
         recommendation: 'recommend',
       },
-    ],
   });
-
-  addReviewItem() {
-    this.model.update((state) => ({
-      ...state,
-      reviews: [
-        ...state.reviews,
-        {
-          aspect: '',
-          rating: 3,
-          recommendation: 'no-opinion',
-        },
-      ],
-    }));
-  }
-
-  removeItem(index: number) {
-    this.model.update((state) => ({
-      ...state,
-      reviews: state.reviews.filter((r, i) => i !== index),
-    }));
-  }
 
   readonly reviewForm = form(this.model, (path) => {
     required(path.username, {
@@ -96,51 +79,35 @@ export class App {
       return undefined;
     });
 
-    applyEach(path.reviews, (p) => {
-      min(p.rating, 1, {
+    this.#ratingCategories().forEach((category) => {
+      min(path[category].rating, 1, {
         message: 'Min 1',
       });
-
-      max(p.rating, 5, {
+      max(path[category].rating, 5, {
         message: 'Max 5',
       });
+    });
 
-      required(p.aspect, {
-        message: 'Aspect is mandatory',
-      });
+    validateTree(path.food, (ctx) => {
+      return this.#formService.validateTree(path.food, ctx);
+    });
 
-      validateTree(p, (ctx) => {
-        const rating = ctx.valueOf(p.rating);
-        const recommendation = ctx.valueOf(p.recommendation);
-        if (rating >= 4 && recommendation === 'not-recommend') {
-          return [
-            {
-              kind: 'rating-conflict',
-              message: 'Rating Conflict',
-              fieldTree: ctx.fieldTree.rating,
-            },
-            {
-              kind: 'rating-conflict',
-              message: 'Rating Conflict',
-              fieldTree: ctx.fieldTree.recommendation,
-            },
-          ];
-        }
-
-        return undefined;
-      });
+    validateTree(path.service, (ctx) => {
+      return this.#formService.validateTree(path.service, ctx);
     });
   });
 
   onSubmit() {
     submit(this.reviewForm, async frm => {
       console.log('starting to submit the form');
-      const res = await this.reviewsService.submitReview(frm);
+      const res = await this.#reviewsService.submitReview(frm);
       if (!res) {
         this.submittedSuccessfully.set(true);
       }
       return res;
     })
   }
+
+
 
 }

@@ -1,0 +1,11 @@
+<label>
+     @if( this.fieldRequired() ) {
+        <span class="required">*</span>
+    }
+    {{label()}}: 
+</label>
+
+<ng-content></ng-content>
+@for(err of this.fieldErrors(); track err.kind) {
+   <div class="error">{{ err.message }}</div>
+}

@@ -1,0 +1,20 @@
+@let reviewForm = fieldTree();
+<h4>{{header()}}</h4>
+    <app-field-wrapper label="Rating">
+      <input
+        type="number"
+        [formField]="reviewForm.rating"
+        [class.invalid]="reviewForm.rating().invalid() && reviewForm.rating().touched()"
+      />
+    </app-field-wrapper>
+
+    <app-field-wrapper label="Recommendation">
+      <select
+        [formField]="reviewForm.recommendation"
+        [class.invalid]="reviewForm.recommendation().invalid() && reviewForm.recommendation().touched()"
+      >
+        <option value="no-opinion">No Opinion</option>
+        <option value="recommend">Would Recommend</option>
+        <option value="not-recommend">Would Not Recommend</option>
+      </select>
+    </app-field-wrapper>

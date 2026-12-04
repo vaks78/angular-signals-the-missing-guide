@@ -6,18 +6,16 @@ import {
   email,
   FormField,
   form,
-  max,
-  min,
   required,
   submit,
   validate,
-  validateTree,
+  apply,
 
 } from '@angular/forms/signals';
 import { ReviewsService } from './services/reviews-service';
 import { FieldWrapper } from './shared/field-wrapper/field-wrapper';
-import { FormService } from './services/form-service';
 import { ReviewItemForm } from './shared/review-item-form/review-item-form';
+import { reviewItemSchema } from './schemas/review-item-schema';
 
 @Component({
   selector: 'app-root',
@@ -27,9 +25,7 @@ import { ReviewItemForm } from './shared/review-item-form/review-item-form';
 })
 export class App {
   readonly #reviewsService = inject(ReviewsService);
-  readonly #formService = inject(FormService);
   readonly submittedSuccessfully = signal(false);
-  readonly #ratingCategories = signal(['food', 'service'] as const).asReadonly();
 
 
   readonly model = signal<DinnerReview>({
@@ -39,13 +35,11 @@ export class App {
     description: 'The dinner was very nice, we enjoyed it so much',
     food: 
       {
-        // aspect: 'Food',
         rating: 4,
         recommendation: 'recommend',
       },
     service:
       {
-        // aspect: 'Service',
         rating: 5,
         recommendation: 'recommend',
       },
@@ -79,22 +73,9 @@ export class App {
       return undefined;
     });
 
-    this.#ratingCategories().forEach((category) => {
-      min(path[category].rating, 1, {
-        message: 'Min 1',
-      });
-      max(path[category].rating, 5, {
-        message: 'Max 5',
-      });
-    });
+    apply(path.food, reviewItemSchema);
+    apply(path.service, reviewItemSchema);
 
-    validateTree(path.food, (ctx) => {
-      return this.#formService.validateTree(path.food, ctx);
-    });
-
-    validateTree(path.service, (ctx) => {
-      return this.#formService.validateTree(path.service, ctx);
-    });
   });
 
   onSubmit() {
